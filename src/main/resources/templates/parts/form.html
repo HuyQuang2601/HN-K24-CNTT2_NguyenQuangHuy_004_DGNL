@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${part.id == null ? 'Thêm Linh kiện' : 'Sửa Linh kiện'}">Form Linh kiện</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .nav {
+            background-color: #34495e;
+            padding: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .nav a {
+            display: inline-block;
+            color: white;
+            padding: 15px 20px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+
+        .nav a:hover {
+            background-color: #1abc9c;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .form-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 4px;
+            max-width: 700px;
+            margin: 0 auto;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .required::after {
+            content: " *";
+            color: #e74c3c;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        input[type="date"],
+        input[type="file"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .error-field {
+            border-color: #e74c3c !important;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 10px 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .form-title {
+            font-size: 24px;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            text-align: center;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .col {
+            flex: 1;
+        }
+
+        .image-preview-section {
+            margin-top: 10px;
+            padding: 15px;
+            border: 1px solid #ecf0f1;
+            border-radius: 4px;
+            background-color: #f8f9fa;
+        }
+
+        .image-preview {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 4px;
+            object-fit: cover;
+            margin-top: 10px;
+        }
+
+        .footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Hệ thống Quản lý Linh kiện Bàn phím Cơ</h1>
+        <p>Quản lý kho custom keyboard</p>
+    </div>
+
+    <div class="nav">
+        <a href="/">Trang chủ</a>
+        <a href="/categories">Loại Linh kiện</a>
+        <a href="/parts">Linh kiện</a>
+    </div>
+
+    <div class="container">
+        <div class="form-container">
+            <h2 class="form-title" th:text="${part.id == null ? 'Thêm Linh kiện' : 'Sửa Linh kiện'}"></h2>
+
+            <form method="post" enctype="multipart/form-data"
+                  th:action="${part.id == null ? '/parts' : '/parts/' + part.id}"
+                  th:object="${part}">
+
+                <div class="row">
+                    <div class="col">
+                        <div class="form-group">
+                            <label for="partName" class="required">Tên Linh kiện</label>
+                            <input type="text" id="partName" th:field="*{partName}"
+                                   th:classappend="${#fields.hasErrors('partName') ? 'error-field' : ''}"
+                                   placeholder="VD: Holy Panda V3, Neo Ergo...">
+                            <span th:if="${#fields.hasErrors('partName')}" class="error" th:errors="*{partName}"></span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label for="manufacturer" class="required">Nhà Sản Xuất</label>
+                            <input type="text" id="manufacturer" th:field="*{manufacturer}"
+                                   th:classappend="${#fields.hasErrors('manufacturer') ? 'error-field' : ''}"
+                                   placeholder="VD: Invyr, Gateron...">
+                            <span th:if="${#fields.hasErrors('manufacturer')}" class="error" th:errors="*{manufacturer}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col">
+                        <div class="form-group">
+                            <label for="price" class="required">Giá ($)</label>
+                            <input type="number" id="price" th:field="*{price}"
+                                   th:classappend="${#fields.hasErrors('price') ? 'error-field' : ''}"
+                                   step="0.01" placeholder="VD: 5.50">
+                            <span th:if="${#fields.hasErrors('price')}" class="error" th:errors="*{price}"></span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label for="releaseDate" class="required">Ngày Phát Hành</label>
+                            <input type="date" id="releaseDate" th:field="*{releaseDate}"
+                                   th:classappend="${#fields.hasErrors('releaseDate') ? 'error-field' : ''}">
+                            <span th:if="${#fields.hasErrors('releaseDate')}" class="error" th:errors="*{releaseDate}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col">
+                        <div class="form-group">
+                            <label for="category">Loại Linh kiện</label>
+                            <select id="category" th:field="*{category}">
+                                <option value="">-- Chưa phân loại --</option>
+                                <option th:each="cat : ${categories}"
+                                        th:value="${cat.id}"
+                                        th:text="${cat.name}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label for="inStock">Tình Trạng Kho</label>
+                            <select id="inStock" th:field="*{inStock}">
+                                <option th:value="true">✓ Còn hàng</option>
+                                <option th:value="false">✗ Hết hàng</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="file">Hình Ảnh Sản Phẩm</label>
+                    <input type="file" id="file" name="file" accept="image/*" onchange="previewImage(this)">
+                    <small style="color: #7f8c8d; display: block; margin-top: 5px;">
+                        Chỉ upload file ảnh (PNG, JPG, GIF). Max 10MB
+                    </small>
+
+                    <div class="image-preview-section" th:if="${part.partImage != null}">
+                        <p><strong>Ảnh hiện tại:</strong></p>
+                        <img th:src="@{'/uploads/keyboard-parts/' + ${part.partImage}}"
+                             class="image-preview" alt="Current image">
+                    </div>
+
+                    <img id="imagePreview" class="image-preview" style="display: none; margin-top: 15px;" alt="Preview">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:if="${part.id == null}">Thêm Mới</span>
+                        <span th:if="${part.id != null}">Cập Nhật</span>
+                    </button>
+                    <a href="/parts" class="btn btn-secondary">Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>2026 Hệ thống Quản lý Bàn phím Cơ</p>
+    </div>
+
+    <script>
+        function previewImage(input) {
+            const preview = document.getElementById('imagePreview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+</body>
+</html>
+
